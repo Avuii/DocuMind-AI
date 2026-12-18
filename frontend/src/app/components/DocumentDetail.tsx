@@ -95,6 +95,13 @@ function DocumentView({ doc, reload }: { doc: DocumentDetails; reload: () => voi
   const groupOptions = new Map([...(groups ?? []), ...createdGroups].map((group) => [group.id, group]));
   const items = result?.finalResult.line_items ?? [];
   const transcript = result?.rawResult.debug?.full_text;
+  const canReview = !processing(doc) && doc.status !== "Cancelled";
+
+  function showSection(id: string) {
+    const section = document.getElementById(id);
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: "start" });
+  }
 
   async function createGroup() {
     if (!groupName?.trim()) return;
@@ -196,11 +203,11 @@ function DocumentView({ doc, reload }: { doc: DocumentDetails; reload: () => voi
   }
 
   return (
-    <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-6">
-      <Link className="text-blue-700 hover:underline" to="/documents">← {t("Documents")}</Link>
+    <div className="max-w-[1600px] mx-auto px-4 py-5 space-y-4 md:px-6 md:py-10 md:space-y-6">
+      <Link className="text-blue-700 hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center" to="/documents">← {t("Documents")}</Link>
       <header className="flex flex-wrap justify-between items-start gap-4">
         <div>
-          <h1 className="text-3xl font-semibold break-all mb-2">{doc.originalFileName}</h1>
+          <h1 className="text-2xl font-semibold [overflow-wrap:anywhere] mb-2 md:break-all md:text-3xl">{doc.originalFileName}</h1>
           <DocumentStatusBadge doc={{ status: doc.status, reviewed }} />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -213,25 +220,29 @@ function DocumentView({ doc, reload }: { doc: DocumentDetails; reload: () => voi
       {analysisError && <p role="alert" className="text-red-700">{analysisError}</p>}
       {doc.status === "Failed" && <p role="alert" className="text-red-700">{t(doc.errorMessage ?? "Extraction failed.")}</p>}
       {doc.status === "Cancelled" && <p role="status" className="text-orange-900">{t("Processing cancelled. You can reanalyze this document.")}</p>}
-      <div className="grid lg:grid-cols-2 gap-6 items-start">
-        <Card id="document-preview" className="scroll-mt-6 bg-white p-5 lg:sticky lg:top-20">
-          <div className="flex justify-between items-center gap-2">
+      <div className="flex flex-wrap gap-2 md:hidden">
+        {canReview && <Button variant="secondary" onClick={() => showSection("manual-review")}>{t("Review document data")}</Button>}
+        <Button variant="secondary" onClick={() => showSection("extracted-fields")}>{t("Extracted fields")}</Button>
+      </div>
+      <div className="grid lg:grid-cols-2 gap-4 md:gap-6 items-start">
+        <Card id="document-preview" className="min-w-0 scroll-mt-6 bg-white p-4 md:p-5 max-md:gap-3 lg:sticky lg:top-20">
+          <div className="flex justify-between items-center gap-2 max-md:flex-wrap">
             <h2 className="text-xl font-semibold">{t("Document preview")}</h2>
-            {preview.href && <a className="text-blue-700 hover:underline" href={preview.href} target="_blank" rel="noreferrer">
+            {preview.href && <a className="text-blue-700 hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center" href={preview.href} target="_blank" rel="noreferrer">
               {t("Open original")}
             </a>}
           </div>
           {preview.error ? <p role="alert">{t(preview.error)}</p> : !preview.href
             ? <p role="status">{t("Loading document…")}</p> : doc.contentType === "application/pdf" ? (
-            <iframe title={t("PDF preview")} src={preview.href} className="w-full h-[65vh] rounded border bg-slate-50" />
+            <iframe title={t("PDF preview")} src={preview.href} className="hidden md:block w-full h-[65vh] rounded border bg-slate-50" />
           ) : (
-            <img className="max-h-[75vh] w-full object-contain" src={preview.href} alt={doc.originalFileName} />
+            <img className="max-h-[42dvh] w-full object-contain md:max-h-[75vh]" src={preview.href} alt={doc.originalFileName} />
           )}
         </Card>
 
-        <div className="space-y-6">
-          {!processing(doc) && doc.status !== "Cancelled" && <ManualReview doc={{ ...doc, reviewed, result, tags: savedTags }} reload={reload} />}
-          <Card className="bg-white p-5 gap-4">
+        <div className="min-w-0 space-y-4 md:space-y-6">
+          {canReview && <ManualReview doc={{ ...doc, reviewed, result, tags: savedTags }} reload={reload} />}
+          <Card id="extracted-fields" tabIndex={-1} className="scroll-mt-4 bg-white p-4 gap-4 md:p-5">
             <h2 className="text-xl font-semibold">{t("Extracted fields")}</h2>
             {processing(doc) && <p role="status">{t("Waiting for extraction…")}</p>}
             {result && !processing(doc) && Object.entries(result.finalResult.fields).map(([key, entry]) => {
@@ -290,7 +301,7 @@ function DocumentView({ doc, reload }: { doc: DocumentDetails; reload: () => voi
           </Card>
 
           {items.length > 0 && (
-            <Card className="bg-white p-5 gap-3">
+            <Card className="bg-white p-4 gap-3 md:p-5">
               <h2 className="text-xl font-semibold">{t("Line items")}</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
@@ -311,14 +322,14 @@ function DocumentView({ doc, reload }: { doc: DocumentDetails; reload: () => voi
             </Card>
           )}
           {transcript && (
-            <Card className="bg-white p-5 gap-3">
+            <Card className="bg-white p-4 gap-3 md:p-5">
               <details>
-                <summary className="font-semibold cursor-pointer">{t("Full text")}</summary>
+                <summary className="font-semibold cursor-pointer max-md:min-h-11 max-md:py-2">{t("Full text")}</summary>
                 <pre className="mt-3 whitespace-pre-wrap break-words text-sm max-h-[32rem] overflow-auto">{transcript}</pre>
               </details>
             </Card>
           )}
-          <Card className="bg-white p-5 gap-3">
+          <Card className="bg-white p-4 gap-3 md:p-5">
             <h2 className="text-xl font-semibold">{t("Tags and groups")}</h2>
             <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void saveTags(); }}>
               <Input className="flex-1" aria-label={t("Tags, separated by commas")} placeholder={t("Tags, separated by commas")}
@@ -353,7 +364,7 @@ function DocumentView({ doc, reload }: { doc: DocumentDetails; reload: () => voi
           </Card>
 
           {result && (
-            <Card className="bg-white p-5 gap-3">
+            <Card className="bg-white p-4 gap-3 md:p-5">
               <h2 className="text-xl font-semibold">{t("Ask this document")}</h2>
               <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); void ask(); }}>
                 <Input aria-label={t("Question")} placeholder={t("e.g. What is the NIP?")} value={question}
@@ -363,9 +374,9 @@ function DocumentView({ doc, reload }: { doc: DocumentDetails; reload: () => voi
               {questionError && <p role="alert" className="text-red-700">{questionError}</p>}
               {answer && (
                 <div aria-live="polite" className="space-y-2">
-                  <p className="whitespace-pre-line">{answer.answer ?? t("No matching text was found.")}</p>
+                  <p className="whitespace-pre-line max-md:[overflow-wrap:anywhere]">{answer.answer ?? t("No matching text was found.")}</p>
                   {answer.citations.map((citation) => (
-                    <blockquote key={citation.line} className="border-l-2 border-blue-300 pl-3 text-sm">
+                    <blockquote key={citation.line} className="border-l-2 border-blue-300 pl-3 text-sm max-md:[overflow-wrap:anywhere]">
                       {citation.text}
                       <cite className="block text-slate-500">
                         {citation.page !== null && (t("Page") + " " + citation.page + " · ")}{t("Line")} {citation.line}

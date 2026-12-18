@@ -47,10 +47,10 @@ export function Settings() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12 space-y-6">
-      <h1 className="text-4xl font-semibold">{t("Settings")}</h1>
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-4 md:px-6 md:py-12 md:space-y-6">
+      <h1 className="text-3xl font-semibold md:text-4xl">{t("Settings")}</h1>
       <div className="grid gap-5 md:grid-cols-2 items-start">
-        <Card className="bg-white p-6 gap-4">
+        <Card className="bg-white p-4 gap-4 md:p-6">
           <h2 className="text-xl font-semibold">{t("Local account")}</h2>
           <p className="break-all">{account.email}</p>
           <p className="text-sm text-slate-600">{t("Your account, documents, and results are stored on this device.")}</p>
@@ -73,7 +73,7 @@ export function Settings() {
           return "Password changed.";
         })} />
         <RecoveryCode /></>}
-        <Card className="bg-white p-6 gap-4">
+        <Card className="bg-white p-4 gap-4 md:p-6">
           <h2 className="text-xl font-semibold">{t("Export folder")}</h2>
           <p>{folder ?? t("Browser downloads")}</p>
           {canChooseExportFolder ? (
@@ -92,7 +92,7 @@ export function Settings() {
             <p className="text-sm text-slate-600">{t("Folder selection is unavailable in this browser. Exports use browser downloads.")}</p>
           )}
         </Card>
-        {demoMode ? <Card className="bg-white p-6 gap-4">
+        {demoMode ? <Card className="bg-white p-4 gap-4 md:p-6">
           <h2 className="text-xl font-semibold">{t("Demo workspace")}</h2>
           <p className="text-sm text-slate-600">{t("Account and password management are available in the full application.")}</p>
           <Button variant="outline" className="self-start" disabled={busy} onClick={() => {
@@ -106,7 +106,7 @@ export function Settings() {
               return undefined;
             });
           }}>{t("Reset demo")}</Button>
-        </Card> : <Card className="bg-white p-6 gap-4">
+        </Card> : <Card className="bg-white p-4 gap-4 md:p-6">
           <h2 className="text-xl font-semibold">{t("Access")}</h2>
           <p className="text-sm text-slate-600">{t("Only your account can open your documents.")}</p>
           <div className="flex flex-wrap gap-2">
@@ -149,7 +149,7 @@ function RecoveryCode() {
   }
 
   return (
-    <Card className="bg-white p-6 gap-4">
+    <Card className="bg-white p-4 gap-4 md:p-6">
       <h2 className="text-xl font-semibold">{t("Recovery code")}</h2>
       <p className="text-sm text-slate-600">{t("Save a recovery code to reset your password on this device.")}</p>
       {code ? (
@@ -177,7 +177,7 @@ function PasswordChange({ busy, save }: { busy: boolean; save: (current: string,
   const valid = current.length > 0 && meetsPasswordRequirements(next) && confirm === next;
 
   return (
-    <Card className="bg-white p-6 gap-4">
+    <Card className="bg-white p-4 gap-4 md:p-6">
       <h2 className="text-xl font-semibold">{t("Change password")}</h2>
       <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); if (valid) save(current, next); }}>
         <PasswordField id="current-password" label="Current password" value={current}

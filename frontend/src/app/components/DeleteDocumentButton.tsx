@@ -31,7 +31,7 @@ export function DeleteDocumentButton({ doc, onDeleted, compact }: {
   return <AlertDialog open={open} onOpenChange={(value) => { if (!busy) { setOpen(value); setError(false); } }}>
     <AlertDialogTrigger asChild>
       <Button variant="outline" size={compact ? "icon" : "default"}
-        className="text-red-700" aria-label={t("Delete document") + ": " + doc.originalFileName}
+        className="text-red-700 max-md:min-h-11 max-md:min-w-11" aria-label={t("Delete document") + ": " + doc.originalFileName}
         title={t("Delete document")}>
         <Trash2 aria-hidden="true" />{!compact && t("Delete document")}
       </Button>

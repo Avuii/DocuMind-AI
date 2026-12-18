@@ -4,6 +4,7 @@ export type Language = "en" | "pl";
 export const LanguageContext = createContext<Language>("en");
 
 const polish: Record<string, string> = {
+  "Main navigation": "Nawigacja główna",
   Dashboard: "Pulpit", Documents: "Dokumenty", Exports: "Eksport", Settings: "Ustawienia",
   "Invoice & Receipt Extraction": "Odczyt faktur i paragonów",
   "Upload invoices and receipts, review extracted data, and export to JSON or CSV.": "Przesyłaj faktury i paragony, sprawdzaj odczytane dane i eksportuj do JSON lub CSV.",

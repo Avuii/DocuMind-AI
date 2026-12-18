@@ -29,7 +29,7 @@ export function ExportButtons({ id, compact = false }: { id?: string; compact?: 
 
   return (
     <div className="space-y-1">
-      <div className="flex gap-2">
+      <div className="flex gap-2 max-md:flex-wrap">
         <Button variant="outline" disabled={busy} onClick={() => void save("json")}>
           {compact ? "JSON" : t("Export JSON")}
         </Button>

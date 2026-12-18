@@ -50,8 +50,8 @@ export function AccountForm({ onSignedIn }: { onSignedIn: (account: Account) => 
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-slate-50 px-5 py-12">
-      <Card className="w-full max-w-md bg-white p-7 sm:p-9">
+    <main className="grid min-h-screen place-items-center bg-slate-50 px-4 py-6 md:px-5 md:py-12">
+      <Card className="w-full max-w-md bg-white p-5 sm:p-9">
         <div className="flex items-center gap-3 font-semibold text-slate-900">
           <span className="grid size-10 place-items-center rounded-xl bg-blue-600 text-white">
             <Brain aria-hidden="true" className="size-5" />

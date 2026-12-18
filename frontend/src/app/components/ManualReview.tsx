@@ -92,10 +92,10 @@ export function ManualReview({ doc, reload }: { doc: DocumentDetails; reload: ()
   }
 
   return (
-    <Card id="manual-review" className="scroll-mt-6 bg-white p-5 gap-4">
+    <Card id="manual-review" tabIndex={-1} className="scroll-mt-6 bg-white p-4 gap-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-semibold">{t("Review document data")}</h2>
-        <Link className="text-sm text-blue-700 hover:underline" to="/exports">{t("Review list")}</Link>
+        <Link className="text-sm text-blue-700 hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center" to="/exports">{t("Review list")}</Link>
       </div>
       {needsReview && issues.length > 0 && (
         <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
@@ -138,7 +138,7 @@ export function ManualReview({ doc, reload }: { doc: DocumentDetails; reload: ()
           ))}
         </div>
         {needsReview && (
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-sm max-md:min-h-11 max-md:py-2">
             <input type="checkbox" className="mt-1" checked={checked} disabled={busy}
               onChange={(event) => setChecked(event.target.checked)} />
             {t("I checked these values against the original.")}

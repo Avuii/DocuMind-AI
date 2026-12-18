@@ -195,17 +195,17 @@ export function Dashboard() {
   };
 
   return (
-    <div className="max-w-[1600px] mx-auto px-8 py-12">
+    <div className="max-w-[1600px] mx-auto px-4 py-6 max-md:flex max-md:flex-col md:px-8 md:py-12">
       {/* Hero Section */}
-      <div className="mb-16">
+      <div className="mb-6 md:mb-16">
         <div className="max-w-3xl">
-          <h1 className="text-4xl font-semibold text-slate-900 mb-4 tracking-tight">
+          <h1 className="text-3xl font-semibold text-slate-900 mb-2 tracking-tight md:mb-4 md:text-4xl">
             {t("Invoice & Receipt Extraction")}
           </h1>
-          <p className="text-lg text-slate-600 leading-relaxed mb-8">
+          <p className="text-base text-slate-600 leading-relaxed mb-4 md:mb-8 md:text-lg">
             {t("Upload invoices and receipts, review extracted data, and export to JSON or CSV.")}
           </p>
-          <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-4 md:flex">
             <Button
               size="lg"
               className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm h-11 px-6 rounded-xl"
@@ -218,66 +218,63 @@ export function Dashboard() {
               <Upload className="w-4 h-4 mr-2" />
               {t("Upload Document")}
             </Button>
-            <Link to="/documents">
-              <Button
-                size="lg"
-                variant="outline"
-                className="h-11 px-6 rounded-xl border-slate-300 hover:bg-slate-50"
-              >
+            <Button asChild size="lg" variant="outline"
+              className="h-11 px-6 rounded-xl border-slate-300 hover:bg-slate-50">
+              <Link to="/documents">
                 {t("View Documents")}
                 <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Status Overview Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-        <Card className="p-6 border-slate-200 shadow-sm hover:shadow-md transition-shadow bg-white">
-          <div className="flex items-start justify-between mb-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6 max-md:order-2 md:gap-6 md:mb-12">
+        <Card className="p-3 md:p-6 max-md:gap-1 border-slate-200 shadow-sm hover:shadow-md transition-shadow bg-white">
+          <div className="flex items-start justify-between mb-1 md:mb-4">
             <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center">
               <FileText className="w-5 h-5 text-slate-600" />
             </div>
             <TrendingUp className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-3xl font-semibold text-slate-900 mb-1">
+          <div className="text-2xl font-semibold text-slate-900 mb-1 md:text-3xl">
             {formatCount(counts && counts.queued + counts.processing + counts.done + counts.failed)}
           </div>
           <div className="text-sm text-slate-600">{t("All Documents")}</div>
         </Card>
 
-        <Card className="p-6 border-blue-200 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-blue-50 to-white">
-          <div className="flex items-start justify-between mb-4">
+        <Card className="p-3 md:p-6 max-md:gap-1 border-blue-200 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-blue-50 to-white">
+          <div className="flex items-start justify-between mb-1 md:mb-4">
             <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
               <Loader2 className={`w-5 h-5 text-blue-600 ${counts?.processing ? "motion-safe:animate-spin" : ""}`} />
             </div>
           </div>
-          <div className="text-3xl font-semibold text-slate-900 mb-1">
+          <div className="text-2xl font-semibold text-slate-900 mb-1 md:text-3xl">
             {formatCount(counts?.processing)}
           </div>
           <div className="text-sm text-slate-600">{t("Processing Now")}</div>
         </Card>
 
-        <Card className="p-6 border-emerald-200 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-emerald-50 to-white">
-          <div className="flex items-start justify-between mb-4">
+        <Card className="p-3 md:p-6 max-md:gap-1 border-emerald-200 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-emerald-50 to-white">
+          <div className="flex items-start justify-between mb-1 md:mb-4">
             <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
             </div>
           </div>
-          <div className="text-3xl font-semibold text-slate-900 mb-1">
+          <div className="text-2xl font-semibold text-slate-900 mb-1 md:text-3xl">
             {formatCount(counts?.done)}
           </div>
           <div className="text-sm text-slate-600">{t("Completed")}</div>
         </Card>
 
-        <Card className="p-6 border-red-200 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-red-50 to-white">
-          <div className="flex items-start justify-between mb-4">
+        <Card className="p-3 md:p-6 max-md:gap-1 border-red-200 shadow-sm hover:shadow-md transition-shadow bg-gradient-to-br from-red-50 to-white">
+          <div className="flex items-start justify-between mb-1 md:mb-4">
             <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
               <XCircle className="w-5 h-5 text-red-600" />
             </div>
           </div>
-          <div className="text-3xl font-semibold text-slate-900 mb-1">
+          <div className="text-2xl font-semibold text-slate-900 mb-1 md:text-3xl">
             {formatCount(counts?.failed)}
           </div>
           <div className="text-sm text-slate-600">{t("Failed")}</div>
@@ -287,14 +284,14 @@ export function Dashboard() {
       {/* Upload Section */}
       <Card
         id="upload-zone"
-        className="p-8 border-2 border-dashed border-slate-300 hover:border-blue-400 transition-colors bg-white shadow-sm mb-12"
+        className="p-4 md:p-8 max-md:order-1 max-md:scroll-mt-3 border-2 border-dashed border-slate-300 hover:border-blue-400 transition-colors bg-white shadow-sm mb-6 md:mb-12"
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       >
         <div className="text-center">
           <div
-            className={`w-16 h-16 mx-auto mb-6 rounded-2xl flex items-center justify-center transition-all ${
+            className={`w-12 h-12 mx-auto mb-3 md:w-16 md:h-16 md:mb-6 rounded-2xl flex items-center justify-center transition-all ${
               isDragging
                 ? "bg-blue-600 scale-110"
                 : "bg-gradient-to-br from-slate-100 to-slate-200"
@@ -309,10 +306,10 @@ export function Dashboard() {
           <h3 className="text-xl font-semibold text-slate-900 mb-2">
             {t(isDragging ? "Drop your files here" : "Upload Documents")}
           </h3>
-          <p className="text-slate-600 mb-6">
+          <p className="text-slate-600 mb-6 max-md:hidden">
             {t("Drag and drop your files or click to browse")}
           </p>
-          <p className="text-sm text-slate-500 mb-6">
+          <p className="text-sm text-slate-600 mb-4 md:mb-6 md:text-slate-500">
             {t("PDF, JPG, PNG and ZIP")} · 30 MB
           </p>
           <input
@@ -328,13 +325,13 @@ export function Dashboard() {
           />
           <Button
             variant="outline"
-            className="border-slate-300 hover:bg-slate-50 rounded-xl"
+            className="border-slate-300 hover:bg-slate-50 rounded-xl max-md:w-full max-md:border-blue-600 max-md:bg-blue-600 max-md:text-white max-md:hover:bg-blue-700"
             disabled={uploadProgress !== null || cancelling || loadingSamples}
             onClick={() => input.current?.click()}
           >
             {t("Browse Files")}
           </Button>
-          {demoMode && <Button className="ml-2" disabled={uploadProgress !== null || cancelling || loadingSamples}
+          {demoMode && <Button className="mt-2 w-full max-md:border max-md:border-slate-300 max-md:bg-white max-md:text-slate-900 max-md:hover:bg-slate-50 md:mt-0 md:ml-2 md:w-auto" disabled={uploadProgress !== null || cancelling || loadingSamples}
             onClick={() => void loadSamples()}>{t(loadingSamples ? "Loading demo samples…" : "Process demo samples")}</Button>}
         </div>
         {sampleError && <p role="alert" className="mt-3 text-center text-red-700">{t("Could not load demo samples.")}</p>}
@@ -364,7 +361,7 @@ export function Dashboard() {
       </Card>
 
       {/* Processing Flow */}
-      <div className="mb-12">
+      <div className="mb-6 max-md:order-3 md:mb-12">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-semibold text-slate-900">{t("Processing Workflow")}</h2>
           {batchId && (uploadProgress !== null || cancelling || cancelError || batchCounts?.queued || batchCounts?.processing)
@@ -381,8 +378,8 @@ export function Dashboard() {
         {(countsError || batchError) && <p role="status" className="mb-3 text-sm text-amber-800">{t("Could not refresh document counts.")}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Link to={workflowLink("Queued")} className="rounded-xl hover:ring-2 hover:ring-slate-300">
-          <Card className="h-full p-6 border-slate-200 shadow-sm bg-white">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mb-4">
+          <Card className="h-full p-4 md:p-6 max-md:gap-1 border-slate-200 shadow-sm bg-white">
+            <div className="w-12 h-12 rounded-xl bg-slate-100 hidden items-center justify-center mb-4 md:flex">
               <Clock className="w-6 h-6 text-slate-600" />
             </div>
             <h3 className="flex items-baseline justify-between gap-2 font-semibold text-slate-900">
@@ -395,8 +392,8 @@ export function Dashboard() {
           </Link>
 
           <Link to={workflowLink("Processing")} className="rounded-xl hover:ring-2 hover:ring-blue-300">
-          <Card className="h-full p-6 border-blue-200 shadow-sm bg-gradient-to-br from-blue-50 to-white">
-            <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center mb-4">
+          <Card className="h-full p-4 md:p-6 max-md:gap-1 border-blue-200 shadow-sm bg-gradient-to-br from-blue-50 to-white">
+            <div className="w-12 h-12 rounded-xl bg-blue-100 hidden items-center justify-center mb-4 md:flex">
               <Loader2 className={`w-6 h-6 text-blue-600 ${batchCounts?.processing ? "motion-safe:animate-spin" : ""}`} />
             </div>
             <h3 className="flex items-baseline justify-between gap-2 font-semibold text-slate-900">
@@ -409,8 +406,8 @@ export function Dashboard() {
           </Link>
 
           <Link to={workflowLink("Done")} className="rounded-xl hover:ring-2 hover:ring-emerald-300">
-          <Card className="h-full p-6 border-emerald-200 shadow-sm bg-gradient-to-br from-emerald-50 to-white">
-            <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center mb-4">
+          <Card className="h-full p-4 md:p-6 max-md:gap-1 border-emerald-200 shadow-sm bg-gradient-to-br from-emerald-50 to-white">
+            <div className="w-12 h-12 rounded-xl bg-emerald-100 hidden items-center justify-center mb-4 md:flex">
               <CheckCircle2 className="w-6 h-6 text-emerald-600" />
             </div>
             <h3 className="flex items-baseline justify-between gap-2 font-semibold text-slate-900">
@@ -423,8 +420,8 @@ export function Dashboard() {
           </Link>
 
           <Link to={workflowLink("Failed")} className="rounded-xl hover:ring-2 hover:ring-red-300">
-          <Card className="h-full p-6 border-red-200 shadow-sm bg-gradient-to-br from-red-50 to-white">
-            <div className="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center mb-4">
+          <Card className="h-full p-4 md:p-6 max-md:gap-1 border-red-200 shadow-sm bg-gradient-to-br from-red-50 to-white">
+            <div className="w-12 h-12 rounded-xl bg-red-100 hidden items-center justify-center mb-4 md:flex">
               <XCircle className="w-6 h-6 text-red-600" />
             </div>
             <h3 className="flex items-baseline justify-between gap-2 font-semibold text-slate-900">
@@ -443,8 +440,8 @@ export function Dashboard() {
       </div>
 
       {/* Recent Documents Preview */}
-      <div>
-        <div className="flex items-center justify-between mb-6">
+      <div className="max-md:order-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 mb-3 md:mb-6">
           <h2 className="text-2xl font-semibold text-slate-900">
             {t("Recent Documents")}
           </h2>
@@ -467,22 +464,22 @@ export function Dashboard() {
               <Link
                 key={doc.id}
                 to={`/documents/${doc.id}`}
-                className="flex items-center justify-between p-4 hover:bg-slate-50 transition-colors group"
+                className="flex items-center justify-between p-4 max-md:flex-col max-md:items-stretch max-md:gap-2 hover:bg-slate-50 transition-colors group"
               >
-                <div className="flex items-center gap-4 flex-1">
-                  <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center">
+                <div className="flex items-center gap-4 flex-1 max-md:min-w-0 max-md:gap-3">
+                  <div className="w-10 h-10 max-md:shrink-0 rounded-lg bg-slate-100 flex items-center justify-center">
                     <FileText className="w-5 h-5 text-slate-600" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium text-slate-900 truncate group-hover:text-blue-600 transition-colors">
+                    <div className="font-medium text-slate-900 md:truncate max-md:[overflow-wrap:anywhere] group-hover:text-blue-600 transition-colors">
                       {doc.originalFileName}
                     </div>
                     <div className="text-sm text-slate-500">{new Date(doc.createdAt).toLocaleString(language)}</div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-6">
-                  <div className="min-w-[120px] flex justify-end">
+                <div className="flex items-center gap-6 max-md:justify-between max-md:pl-[3.25rem]">
+                  <div className="flex md:min-w-[120px] md:justify-end">
                     {getStatusBadge(doc)}
                   </div>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />

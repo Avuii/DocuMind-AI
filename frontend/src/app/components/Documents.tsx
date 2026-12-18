@@ -49,17 +49,17 @@ export function Documents() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-12 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 py-6 space-y-4 md:px-6 md:py-12 md:space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl font-semibold text-slate-900">{t("Documents")}</h1>
+        <h1 className="text-3xl font-semibold md:text-4xl text-slate-900">{t("Documents")}</h1>
         <Button asChild variant="outline"><Link to="/exports">{t("Review list")}</Link></Button>
       </header>
       <DocumentGroups groups={groups} selected={groupId}
         select={(id) => { setGroupId(id); setPage(1); }}
         saved={(group) => setUpdatedGroups((previous) => ({ ...previous, [group.id]: group }))} />
       {groupError && <p role="alert" className="text-red-700">{groupError}</p>}
-      <div className="flex flex-wrap gap-3">
-        <Input className="max-w-sm bg-white" aria-label={t("Search documents")}
+      <div className="grid gap-2 md:flex md:flex-wrap md:gap-3">
+        <Input className="bg-white max-md:border-slate-300 md:max-w-sm" aria-label={t("Search documents")}
           placeholder={t("Search file names or tags")} value={search}
           onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
         <Select value={status || "all"} onValueChange={(value) => {
@@ -69,7 +69,7 @@ export function Documents() {
             setFilters(next);
             setPage(1);
           }}>
-          <SelectTrigger aria-label={t("Filter by status")} className="bg-white w-auto min-w-40"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label={t("Filter by status")} className="bg-white w-full max-md:border-slate-300 md:w-auto md:min-w-40"><SelectValue /></SelectTrigger>
           <SelectContent>
             {statusOptions.map(([value, label]) => (
               <SelectItem key={value} value={value}>
@@ -93,23 +93,23 @@ export function Documents() {
           style={activeGroup ? groupStyle(activeGroup.color) : undefined}>
           {data.items.length === 0 && <p className="p-5">{t("No matching documents.")}</p>}
           {data.items.map((doc) => (
-            <div key={doc.id} className="flex flex-wrap items-center gap-2 hover:bg-white/50 pr-4">
+            <div key={doc.id} className="flex flex-wrap items-center gap-2 hover:bg-white/50 pr-3 md:pr-4">
             <Link to={"/documents/" + doc.id}
-              className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 p-5">
+              className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 p-3 max-md:flex-col max-md:items-start max-md:gap-2 md:p-5">
               <div className="min-w-0">
-                <div className="font-medium break-all">{doc.originalFileName}</div>
+                <div className="font-medium [overflow-wrap:anywhere] md:break-all">{doc.originalFileName}</div>
                 <time className="text-sm text-slate-500" dateTime={doc.createdAt}>
                   {new Date(doc.createdAt).toLocaleString(language)}
                 </time>
                 {doc.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-2">
-                    {doc.tags.map((tag) => <Badge key={tag} variant="outline">{tag}</Badge>)}
+                    {doc.tags.map((tag) => <Badge key={tag} variant="outline" className="max-md:max-w-full max-md:whitespace-normal max-md:[overflow-wrap:anywhere]">{tag}</Badge>)}
                   </div>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex max-w-full flex-wrap gap-2">
                 {groups.filter((group) => group.id === doc.groupId).map((group) => (
-                  <Badge key={group.id} variant="outline" style={groupStyle(group.color)}>
+                  <Badge key={group.id} variant="outline" className="max-md:max-w-full max-md:whitespace-normal max-md:[overflow-wrap:anywhere]" style={groupStyle(group.color)}>
                     <span className="size-2 rounded-full" style={{ backgroundColor: groupColor(group.color) }} />{group.name}
                   </Badge>
                 ))}
@@ -125,7 +125,7 @@ export function Documents() {
         </Card>
       )}
       {(page > 1 || data?.hasMore) && (
-        <nav aria-label="Document pages" className="flex items-center gap-3">
+        <nav aria-label="Document pages" className="flex flex-wrap items-center gap-2 md:gap-3">
           <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>{t("Previous")}</Button>
           <span>{t("Page")} {page}</span>
           <Button variant="outline" disabled={!data?.hasMore} onClick={() => setPage(page + 1)}>{t("Next")}</Button>
