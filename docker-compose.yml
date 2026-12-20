@@ -42,6 +42,12 @@ services:
       - "127.0.0.1:5000:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Recovery__LocalPickup: "true"
+      Smtp__Host: "${DOCUMIND_SMTP_HOST:-}"
+      Smtp__Port: "${DOCUMIND_SMTP_PORT:-587}"
+      Smtp__From: "${DOCUMIND_SMTP_FROM:-}"
+      Smtp__Username: "${DOCUMIND_SMTP_USERNAME:-}"
+      Smtp__Password: "${DOCUMIND_SMTP_PASSWORD:-}"
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Default: Host=db;Port=5432;Database=documind;Username=documind;Password=documind
       MlService__BaseUrl: http://ml-service:8001
@@ -49,6 +55,8 @@ services:
       DataProtection__KeyPath: /app/keys
       Registries__GusKey: ${DOCUMIND_GUS_KEY:-}
       Registries__CeidgToken: ${DOCUMIND_CEIDG_TOKEN:-}
+    tmpfs:
+      - /run/documind-codes:mode=0700,size=1m
     volumes:
       - ./backend/storage:/app/storage
       - documind_keys:/app/keys

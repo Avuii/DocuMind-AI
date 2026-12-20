@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Brain } from "lucide-react";
-import { sendJson } from "../data/documents";
+import { ApiError, sendJson } from "../data/documents";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Input } from "./ui/input";
@@ -21,6 +21,24 @@ export function AccountForm({ onSignedIn }: { onSignedIn: (account: Account) => 
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  async function requestCode() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const { localPickup } = await sendJson<{ localPickup: boolean }>("/api/auth/request-reset-code", "POST", { email: email.trim() });
+      setNotice(localPickup
+        ? "Open Odbierz kod.cmd in the DocuMind-AI folder and enter your email. The local code expires in 15 minutes. No email will be sent."
+        : "If the account exists, check your inbox and spam folder. The code expires in 15 minutes.");
+    } catch (error) {
+      setError(error instanceof ApiError && error.status === 429
+        ? "Too many requests. Try again in a few minutes."
+        : error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit() {
     if ((register || reset) && !meetsPasswordRequirements(password)) return;
@@ -64,12 +82,25 @@ export function AccountForm({ onSignedIn }: { onSignedIn: (account: Account) => 
           <div className="space-y-2">
             <Label htmlFor="account-email">{t("Email")}</Label>
             <Input id="account-email" type="email" autoComplete="username" required maxLength={254}
-              value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} />
+              value={email} onChange={(event) => {
+                setEmail(event.target.value);
+                setNotice("");
+                setError("");
+                setCode("");
+              }} disabled={busy} />
+            {reset && <>
+              <Button type="button" variant="outline" className="w-full" disabled={busy}
+                onClick={(event) => {
+                  const input = event.currentTarget.form?.querySelector<HTMLInputElement>("#account-email");
+                  if (input?.reportValidity()) void requestCode();
+                }}>{t("Get a reset code")}</Button>
+              <p className="text-sm text-slate-600">{t("You can also use a code saved in Settings.")}</p>
+            </>}
           </div>
           {reset && <label className="block space-y-2 text-sm">
             <span>{t("Recovery code")}</span>
             <Input value={code} onChange={(event) => setCode(event.target.value)} disabled={busy}
-              type="password" required maxLength={80} autoComplete="off" />
+              type="password" required maxLength={80} autoComplete="one-time-code" />
           </label>}
           <PasswordField key={String(register || reset)} id="account-password" label={reset ? "New password" : "Password"}
             autoComplete={register || reset ? "new-password" : "current-password"}

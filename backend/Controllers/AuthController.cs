@@ -3,6 +3,8 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using DocuMind.Data;
+using DocuMind.Services;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +17,8 @@ namespace DocuMind.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/auth")]
-public class AuthController(UserManager<IdentityUser> users, SignInManager<IdentityUser> sessions, AppDbContext db) : ControllerBase
+public class AuthController(UserManager<IdentityUser> users, SignInManager<IdentityUser> sessions, AppDbContext db,
+    PasswordResetMail mail) : ControllerBase
 {
     private const string LanguageClaim = "documind.language";
     private const string RecoveryProvider = "DocuMind";
@@ -37,14 +40,28 @@ public class AuthController(UserManager<IdentityUser> users, SignInManager<Ident
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("reset-mail")]
+    [HttpPost("request-reset-code")]
+    public IActionResult RequestResetCode(ResetCodeRequest request)
+    {
+        if (!mail.Configured)
+            return StatusCode(503, new { error = "Email delivery is not configured. Use a code saved in Settings." });
+        if (!mail.TryQueue(request.Email.Trim()))
+            return StatusCode(429);
+        return Accepted(new { accepted = true, localPickup = mail.LocalPickup });
+    }
+
+    [AllowAnonymous]
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var user = await users.FindByEmailAsync(request.Email.Trim());
         var savedHash = user == null ? null : await users.GetAuthenticationTokenAsync(user, RecoveryProvider, RecoveryToken);
-        if (user == null || savedHash == null || !CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(savedHash), Encoding.UTF8.GetBytes(HashCode(request.Code.Trim()))))
+        var code = request.Code.Trim();
+        var savedCodeMatches = savedHash != null && CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(savedHash), Encoding.UTF8.GetBytes(HashCode(code)));
+        if (user == null || (!savedCodeMatches && !mail.Matches(user, code)))
             return BadRequest(new { error = "The email or recovery code is invalid." });
 
         var token = await users.GeneratePasswordResetTokenAsync(user);
@@ -56,6 +73,7 @@ public class AuthController(UserManager<IdentityUser> users, SignInManager<Ident
             return Conflict(new { error = "Could not reset the password. Try again." });
 
         await transaction.CommitAsync(ct);
+        mail.Invalidate(user);
         return Ok(new { reset = true });
     }
 
@@ -157,6 +175,7 @@ public class AuthController(UserManager<IdentityUser> users, SignInManager<Ident
         if (!result.Succeeded)
             return BadRequest(new { error = string.Join(" ", result.Errors.Select(error => error.Description)) });
 
+        mail.Invalidate(user);
         await sessions.RefreshSignInAsync(user);
         return Ok(new { changed = true });
     }
@@ -180,6 +199,7 @@ public record ChangePasswordRequest(
 public record UpdateLanguageRequest(string Language);
 
 public record RecoveryCodeRequest([Required, StringLength(256)] string Password);
+public record ResetCodeRequest([Required, EmailAddress, StringLength(254)] string Email);
 
 public record ResetPasswordRequest(
     [Required, EmailAddress, StringLength(254)] string Email,

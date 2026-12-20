@@ -64,7 +64,7 @@ server {
         proxy_pass http://127.0.0.1:8080;
     }
 
-    location ~* ^/api/auth/(login|register|reset-password|recovery-code)/?$ {
+    location ~* ^/api/auth/(login|register|reset-password|request-reset-code|recovery-code)/?$ {
         limit_req zone=documind_auth burst=10 nodelay;
         proxy_pass http://127.0.0.1:8080;
     }

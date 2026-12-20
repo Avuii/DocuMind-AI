@@ -26,6 +26,15 @@ public sealed partial class RegistryClient(HttpClient http, IConfiguration confi
             domesticId == null ? Task.FromResult(new RegistryResult("CEIDG", "notApplicable"))
                 : Run("CEIDG", () => Ceidg(domesticId, ct), ct));
 
+        // Check the returned identifier before following links to another registry.
+        // GUS can omit KRS in a response to a direct KRS query.
+        for (var i = 0; i < results.Length; i++)
+        {
+            var expected = results[i].Source == "GUS" ? id : domesticId;
+            if (expected != null)
+                results[i] = CheckIdentity(results[i], expected);
+        }
+
         if (krs == null)
         {
             var linkedNumbers = results.Select(result => result.Company?.Krs)
@@ -38,12 +47,25 @@ public sealed partial class RegistryClient(HttpClient http, IConfiguration confi
                 > 1 => new("KRS", "ambiguous"),
                 _ => new("KRS", "notApplicable")
             };
-            if (krs.Company is { } company &&
-                ((id.Kind == "nip" && company.Nip != id.Number) ||
-                 (id.Kind == "regon" && company.Regon != id.Number)))
-                krs = new("KRS", "ambiguous");
+            krs = CheckIdentity(krs, id);
         }
         return [.. results, krs];
+    }
+
+    private static RegistryResult CheckIdentity(RegistryResult result, RegistryIdentifier expected)
+    {
+        if (result.Company is not { } company)
+            return result;
+        var returned = expected.Kind switch
+        {
+            "nip" => company.Nip,
+            "regon" => company.Regon,
+            _ => company.Krs
+        };
+        if (returned == null && expected.Kind == "krs" && result.Source == "GUS")
+            return result;
+        return returned != null && RegistryIdentifier.Parse(expected.Kind, returned) == expected
+            ? result : new(result.Source, "ambiguous");
     }
 
     private async Task<RegistryResult> Run(string source, Func<Task<RegistryResult>> lookup, CancellationToken ct)

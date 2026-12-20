@@ -1,6 +1,8 @@
 param(
     [string]$BaseUrl = 'http://127.0.0.1:5000',
-    [switch]$IncludeOcr
+    [switch]$IncludeOcr,
+    [scriptblock]$RestartTestBackend,
+    [switch]$CheckRevocation
 )
 
 $ErrorActionPreference = 'Stop'
@@ -115,6 +117,8 @@ try {
     Assert-Condition ($fields.document_type.value -eq 'invoice' -and $fields.document_language.value -eq 'en') 'The invoice was not classified.'
 
     $preview = Invoke-WebRequest "$url/content" -Headers @{ Range = 'bytes=0-7' } -TimeoutSec 10
+    # PowerShell retains custom headers on the session for later downloads.
+    $null = $accountSession.Headers.Remove('Range')
     Assert-Condition ($preview.StatusCode -eq 206) 'PDF preview did not support byte ranges.'
     Assert-Condition ($preview.Headers['Content-Type'] -contains 'application/pdf') 'Wrong PDF content type.'
 
@@ -180,10 +184,41 @@ try {
     Assert-Condition ($badLogin.StatusCode -eq 401) 'The API accepted an incorrect password.'
     $newCredentials = @{ email = $credentials.email; password = $newPassword } | ConvertTo-Json
     $null = Invoke-RestMethod "$auth/login" -Method Post -ContentType 'application/json' -Body $newCredentials
+    if ($RestartTestBackend) {
+        & $RestartTestBackend
+        if ($LASTEXITCODE -ne 0) { throw 'Test backend restart failed.' }
+        for ($i = 0; $i -lt 45; $i++) {
+            try {
+                $null = Invoke-RestMethod "$BaseUrl/health/ready" -TimeoutSec 5
+                break
+            } catch {
+                if ($i -eq 44) { throw }
+                Start-Sleep -Seconds 1
+            }
+        }
+    }
     $session = Invoke-RestMethod "$auth/session"
     Assert-Condition ($session.email -eq $credentials.email) 'The account could not sign in after logout.'
     $saved = Invoke-RestMethod $url
     Assert-Condition ($saved.reviewed -and $saved.tags -contains $tag) 'The document was not available after signing in again.'
+    Assert-Condition ($saved.groupId -eq $group.id -and $saved.status -eq 'Done' -and
+        $saved.result.rawResult.fields.invoice_number.value -eq 'FV/2026/123' -and
+        $saved.result.finalResult.fields.invoice_number.value -eq 'FV/2026/456' -and
+        $saved.result.finalResult.fields.buyer_name.value -eq 'Manually entered buyer' -and
+        $null -ne $saved.result.confidenceSummary.average -and $saved.result.modelVersion) 'Saved extraction or corrections were lost.'
+    $savedFile = Invoke-WebRequest "$url/content"
+    Assert-Condition ([Linq.Enumerable]::SequenceEqual([byte[]]$savedFile.Content, [IO.File]::ReadAllBytes($tempPath))) 'Stored PDF changed.'
+    if ($CheckRevocation) {
+        $secondSession = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
+        $null = Invoke-RestMethod "$auth/login" -Method Post -ContentType 'application/json' -Body $newCredentials -WebSession $secondSession
+        $null = Invoke-RestMethod "$auth/revoke-other-sessions" -Method Post
+        $session = Invoke-RestMethod "$auth/session"
+        Assert-Condition ($session.email -eq $credentials.email) 'Revocation signed out the requesting session.'
+        # Identity checks the security stamp once per minute.
+        Start-Sleep -Seconds 62
+        $revoked = Invoke-WebRequest $url -WebSession $secondSession -SkipHttpErrorCheck
+        Assert-Condition ($revoked.StatusCode -eq 401) 'Revoked session still has access.'
+    }
     $recovery = Invoke-RestMethod "$auth/recovery-code" -Method Post -ContentType 'application/json' -Body (
         @{ password = $newPassword } | ConvertTo-Json)
     $null = Invoke-RestMethod "$auth/logout" -Method Post
@@ -210,6 +245,15 @@ try {
     }
     $otherReview = Invoke-WebRequest "$url/review" -Method Put -ContentType 'application/json' -Body '{"tags":[],"reviewed":false}' -WebSession $otherSession -SkipHttpErrorCheck
     Assert-Condition ($otherReview.StatusCode -eq 404) 'Another account can edit a document.'
+    foreach ($operation in @(
+        @{ Path = 'questions'; Method = 'Post'; Body = '{"question":"NIP?"}' }
+        @{ Path = 'analyze'; Method = 'Post'; Body = '{}' }
+        @{ Path = 'corrections'; Method = 'Put'; Body = '{"fields":{"invoice_number":"OTHER"}}' }
+        @{ Path = 'group'; Method = 'Put'; Body = '{"groupId":null}' }
+    )) {
+        $response = Invoke-WebRequest "$url/$($operation.Path)" -Method $operation.Method -WebSession $otherSession -ContentType 'application/json' -Body $operation.Body -SkipHttpErrorCheck
+        Assert-Condition ($response.StatusCode -eq 404) "Another account can access $($operation.Path)."
+    }
     $otherDelete = Invoke-WebRequest $url -Method Delete -WebSession $otherSession -SkipHttpErrorCheck
     Assert-Condition ($otherDelete.StatusCode -eq 404) 'Another account can delete a document.'
 

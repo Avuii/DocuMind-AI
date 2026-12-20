@@ -192,6 +192,16 @@ The OCR service may need additional time on first startup while downloading its 
 
 Create a local account using a password of at least **12 characters**, including uppercase and lowercase letters, a number, and a special character. Generate and save a recovery code in **Settings** for password recovery.
 
+#### Local password reset
+
+The local Docker Compose setup supports recovery without a mail provider. Choose **Reset password**, enter your account email and select **Get a reset code**. On the Docker host run **Odbierz kod.cmd**, enter the same email, then paste the displayed code into the form. It expires after 15 minutes. Anyone with Docker administrator access can retrieve local codes, so use this on a trusted personal machine only. Codes stay in a private in-memory mount inside the development container. Configuring an SMTP host disables local pickup. Production has no local pickup.
+
+#### Password reset by email
+
+For local Docker Compose, copy the five `DOCUMIND_SMTP_*` entries from [.env.example](.env.example) into `.env` in the repository root. For production, use the deployment environment file. Set the SMTP server, STARTTLS port (usually 587), authorized sender address, username and SMTP password. Keep credentials out of Git. Recreate the backend with `docker compose up -d --build --no-deps backend` for local development.
+
+Choose **Reset password**, enter your email and select **Get a reset code**. Check spam as well. The latest delivered code works for 15 minutes on a single backend instance. Restarting it clears pending codes. Requests are limited to five per IP every five minutes and one successful send per account per minute. Check the backend logs for SMTP failures. A successful reset invalidates both emailed and saved codes. Generate a fresh backup code in **Settings** after signing in.
+
 ### Run the Browser Demo Locally
 
 No Docker services or account are required for the demo:
@@ -233,6 +243,12 @@ With Docker Compose running, execute the document API smoke tests from the repos
 
 ```powershell
 ./tests/document-api.ps1 -IncludeOcr
+```
+
+CI also tests revoking a second session and restarting the API with a signed-in user. On an isolated test stack, run the same checks with the command below. It restarts the backend and waits just over a minute for session validation. The test compares the original PDF byte for byte and checks the group, tags, raw extraction, corrected fields and confidence metadata after restart.
+
+```powershell
+./tests/document-api.ps1 -IncludeOcr -CheckRevocation -RestartTestBackend { docker compose restart backend }
 ```
 
 ### OCR Evaluation

@@ -50,6 +50,11 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Smtp__Host: "${DOCUMIND_SMTP_HOST:-}"
+      Smtp__Port: "${DOCUMIND_SMTP_PORT:-587}"
+      Smtp__From: "${DOCUMIND_SMTP_FROM:-}"
+      Smtp__Username: "${DOCUMIND_SMTP_USERNAME:-}"
+      Smtp__Password: "${DOCUMIND_SMTP_PASSWORD:-}"
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_HTTPS_PORT: "443"
       AllowedHosts: "${DOCUMIND_HOST:?Set DOCUMIND_HOST};localhost;127.0.0.1"

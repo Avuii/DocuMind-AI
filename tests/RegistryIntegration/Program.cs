@@ -32,6 +32,19 @@ using (var client = Client((request, _) =>
     Check(Outcome(results, "KRS") == "notApplicable" && Outcome(results, "VAT") == "found", "VAT-only lookup");
 }
 
+using (var client = Client((request, _) => Reply(request.RequestUri!.Host switch
+{
+    "wykazpodatnikowvat.mf.gov.pl" => Json("""{"result":{"subject":{"nip":"5260250274","krs":"123"}}}"""),
+    "dane.biznes.gov.pl" => Json("""{"firmy":[{"wlasciciel":{"nip":"5260250274"}}]}"""),
+    "wyszukiwarkaregon.stat.gov.pl" => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable),
+    _ => throw new Exception("Unrelated company triggered a linked lookup")
+})))
+{
+    var results = await Registry(client, true).Lookup(domestic, default);
+    Check(results.Count(r => r is { Outcome: "ambiguous", Company: null }) == 2 &&
+        Outcome(results, "KRS") == "notApplicable", "reject mismatched VAT and CEIDG subjects before linking");
+}
+
 var calls = new ConcurrentQueue<string>();
 using (var client = Client(async (request, _) =>
 {
@@ -187,7 +200,7 @@ static HttpResponseMessage Json(string json) => new(HttpStatusCode.OK)
 
 static HttpResponseMessage WhiteList(string? krs = null) => Json(System.Text.Json.JsonSerializer.Serialize(new
 {
-    result = new { subject = new { name = "Example VAT", nip = Nip, krs, statusVat = "Czynny" }, requestId = "vat-1" }
+    result = new { subject = new { name = "Example VAT", nip = Nip, regon = Regon, krs, statusVat = "Czynny" }, requestId = "vat-1" }
 }));
 
 static HttpResponseMessage Soap(string operation, string value, bool multipart = false)
